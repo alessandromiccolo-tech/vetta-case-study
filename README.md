@@ -1,6 +1,6 @@
 # Vetta: an AI study planner piloted with 250 students at TU Munich
 
-**Case study, March to November 2026.** Vetta was a multi-tenant web app that helped MSc engineering students build a valid study plan: pick electives, satisfy every degree rule, and get AI suggestions that never break the plan. I founded it, designed it and ran it with real universities. A cleaned snapshot of the code is public at **[vetta-study/vetta-planner](https://github.com/vetta-study/vetta-planner)** (the private production history, operational data and internal documents are not included). This repository explains what was built, how the AI part works, how it was evaluated and what happened in the pilot.
+**Case study, March to November 2026.** Vetta was a multi-tenant web app that helped MSc engineering students build a valid study plan: pick electives, satisfy every degree rule, and get AI suggestions that never break the plan. I founded it, designed it and ran it with real universities. The product code stays private; this repository explains what was built, how the AI part works, how it was evaluated and what happened in the pilot.
 
 | | |
 |---|---|
@@ -9,7 +9,6 @@
 | **Scale** | ~200K lines of code, 6,200+ automated tests, 2 university tenants |
 | **Users** | TU Delft prototype used by 80+ students; TU Munich pilot with 250 students |
 | **Status** | Wound down in November 2026 (see [Why it ended](#why-it-ended)) |
-| **Code** | [vetta-study/vetta-planner](https://github.com/vetta-study/vetta-planner): React + Vite frontend, Vercel serverless API, Drizzle schema and migrations, AI pipeline, golden-set evals |
 
 ---
 
@@ -49,20 +48,6 @@ flowchart LR
 
 Stack: React/Vite SPA; Vercel serverless functions; Neon Postgres with Drizzle ORM, with every query scoped by tenant; Clerk auth with university SSO; Upstash Redis for caching and rate limits; Sentry; PostHog (EU, consent-gated).
 
-## Where to find it in the code
-Everything described below can be read in [the code repository](https://github.com/vetta-study/vetta-planner):
-| Concern | Location |
-|---|---|
-| Rules engine (EC bands, prerequisites, quarters), shared by client and server | `src/lib/validation.js` |
-| Deterministic plan solver (the repair fallback) | `src/lib/planSolver.js` |
-| Agent endpoint and tool-calling loop | `api/agent.js`, `api/_lib/agentLoop.js`, `api/_lib/agentTools.js` |
-| Context assembly and course retrieval | `api/_lib/assembleContext.js` |
-| Suggestion verifier and corrective-retry pipeline | `api/_lib/suggestionVerifier.js`, `api/_lib/suggestionPipeline.js` |
-| Model layer, circuit breaker, response cache, rate limits | `api/_lib/aiProvider.js`, `api/_lib/circuitBreaker.js`, `api/_lib/aiResponseCache.js`, `api/_lib/rateLimit.js` |
-| Client/server parity test for the apply guard | `tests/apply-guard-parity.test.js` |
-| Golden-set evaluation harnesses and cases | `scripts/eval-suggestions.mjs`, `scripts/eval-search.mjs`, `eval/` |
-| Database schema and migrations | `db/schema.js`, `db/migrations/` |
-The public snapshot has 460+ test files and passes its full test suite and linter.
 ## How the AI part works
 
 **1. Retrieval instead of dumping the catalogue.** A tenant can have 500+ modules. Instead of putting the whole catalogue in the prompt, a BM25-style scorer ranks modules against the student's interests: weighted fields, acronym expansion, UK/US spelling normalisation, a small boost from how often similar students accepted a module, and a penalty for modules the student dismissed. The same vocabulary is shared with the client-side search, so a word means the same thing in both places.

@@ -8,6 +8,7 @@
 | **Built with** | Claude Code: I specified and reviewed, Claude Code wrote the code (see [How it was built](#how-it-was-built)) |
 | **Scale** | ~200K lines of code, 6,200+ automated tests, 2 university tenants |
 | **Users** | TU Delft prototype used by 80+ students; TU Munich pilot with 250 students |
+| **Demo** | [Watch the product walkthrough](https://www.loom.com/share/733a5d0909544158a3ab811820533b03) |
 | **Status** | Wound down in November 2026 (see [Why it ended](#why-it-ended)) |
 
 ---
